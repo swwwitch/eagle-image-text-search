@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <link rel="stylesheet" href="css/style.css">
+    <script type="text/javascript" src="js/plugin.js"></script>
+</head>
+<body>
+    <main>
+        <p class="lead" data-t="lead"></p>
+
+        <dl class="stats">
+            <div><dt data-t="statImages"></dt><dd id="stat-images">–</dd></div>
+            <div><dt data-t="statRead"></dt><dd id="stat-read">–</dd></div>
+            <div><dt data-t="statText"></dt><dd id="stat-text">–</dd></div>
+        </dl>
+
+        <section class="controls">
+            <div class="modes" role="group">
+                <button type="button" class="mode is-active" data-mode="new" data-t="modeNew"></button>
+                <button type="button" class="mode" data-mode="all" data-t="modeAll"></button>
+            </div>
+            <p class="mode-note" id="mode-note"></p>
+            <button type="button" class="primary" id="start" data-t="start"></button>
+        </section>
+
+        <section class="progress" id="progress" hidden>
+            <div class="bar"><div class="fill" id="fill"></div></div>
+            <p class="count" id="count"></p>
+            <p class="current" id="current"></p>
+        </section>
+
+        <p class="message" id="message" hidden></p>
+
+        <ul class="notes">
+            <li data-t="note1"></li>
+            <li data-t="note2"></li>
+            <li data-t="note3"></li>
+        </ul>
+
+        <footer>
+            <button type="button" class="danger" id="remove" data-t="remove"></button>
+        </footer>
+    </main>
+</body>
+</html>

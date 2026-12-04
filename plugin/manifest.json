@@ -1,0 +1,19 @@
+{
+    "id": "FZJ1EM6V17LFH",
+    "version": "1.0.0",
+    "platform": "mac",
+    "arch": "all",
+    "name": "{{manifest.app.name}}",
+    "logo": "/logo.png",
+    "keywords": ["OCR", "text", "search", "文字", "検索", "テキスト"],
+    "devTools": false,
+    "fallbackLanguage": "en",
+    "languages": ["en", "ja_JP"],
+    "main": {
+        "url": "index.html",
+        "width": 520,
+        "height": 680,
+        "minWidth": 440,
+        "minHeight": 560
+    }
+}
