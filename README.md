@@ -4,16 +4,17 @@ Eagle のライブラリー内の画像から文字を読み取り、各画像�
 
 - 文字の読み取りには macOS の Vision を使います。画像を外部に送ることはなく、オフラインで動きます
 - 日本語と英語を読み取ります（Eagle の表示言語に合わせて、中国語・韓国語なども読み取ります）
+- 縦組みの文字も読み取ります（macOS 15 以降）
 - 2回目からは、新しく追加した画像と、ファイルを差し替えた画像だけを読み取ります
 
 ## 動作環境
 
 次の環境で動きます。
 
-- macOS 13 以降
+- macOS 13 以降（縦組みを読み取るには macOS 15 以降）
 - Eagle 4.0 以降
 
-Windows では動きません。
+Windows では動きません。macOS 13・14 では、横組みの文字だけを読み取ります。
 
 ## インストール
 
@@ -96,8 +97,15 @@ JPEG・PNG・GIF・HEIC・WebP・AVIF・TIFF・BMP・PSD を読み取ります�
 | `index.html`・`css/style.css` | 画面 |
 | `js/plugin.js` | 画面の操作・文言（日本語・英語） |
 | `js/core.js` | 読み取りとメモへの書き込み |
-| `js/ocr.jxa.js` | macOS の Vision で文字を読み取る（`osascript -l JavaScript` で動かす） |
+| `bin/ocr` | 文字を読み取る（macOS 15 以降、縦組みも読める）。`src/ocr.swift` から `build.sh` で作る |
+| `js/ocr.jxa.js` | 文字を読み取る（macOS 13・14 用、縦組みは読めない）。`osascript -l JavaScript` で動かす |
 | `_locales/` | プラグイン名（日本語・英語） |
+
+`bin/ocr` を使えないときは、`js/ocr.jxa.js` に切り替えます。macOS 15 以降の新しい Vision（`RecognizeTextRequest`）は Swift からしか呼べないため、`bin/ocr` を同梱しています。
+
+### `bin/ocr` を作り直す
+
+`src/ocr.swift` を変えたら、`./build.sh` を実行します。Apple シリコンと Intel の両方で動くファイルを作り、`plugin/bin/ocr` に置きます。
 
 ### 手元で試す
 
@@ -118,6 +126,7 @@ Eagle のメインウインドウで P キーを押してプラグインの一�
 An Eagle plugin that reads the text in the images of your library (OCR) and writes it to each image's notes, so you can find images by their text using Eagle's search field.
 
 - Uses the macOS Vision framework. Works offline; no images are sent anywhere.
+- Reads vertical Japanese/Chinese text on macOS 15 or later.
 - After the first run, only new images and images whose files were replaced are read.
 - Recognized text is added below a `--- OCR ---` line in the notes. Your own notes are kept.
 - Requires macOS 13 or later and Eagle 4.0 or later. Not available on Windows.

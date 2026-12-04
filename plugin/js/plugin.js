@@ -27,6 +27,7 @@ const STRINGS = {
         note1: '対象の形式：JPEG・PNG・GIF・HEIC・WebP・AVIF・TIFF・BMP・PSD',
         note2: '読み取った文字は、メモの「--- OCR ---」の行の下に入ります。元のメモはそのまま残ります。',
         note3: '文字の読み取りには macOS の機能を使います。画像を外部に送ることはありません。',
+        note4: '縦組みの文字は、macOS 15 以降で読み取れます。1.0.0 で読み取った画像は、［新しい画像だけ］でも読み直します。',
         remove: '読み取った文字をメモからすべて消す',
         removeConfirm: 'もう一度押すと消します',
         removing: (done, total) => `消しています… ${fmt(done)} / ${fmt(total)} 枚`,
@@ -58,6 +59,7 @@ const STRINGS = {
         note1: 'Formats: JPEG, PNG, GIF, HEIC, WebP, AVIF, TIFF, BMP, PSD',
         note2: 'The text is added below a "--- OCR ---" line in the notes. Your own notes are kept.',
         note3: 'Text recognition uses macOS on your Mac. No images are sent anywhere.',
+        note4: 'Vertical Japanese/Chinese text is read on macOS 15 or later. Images read by version 1.0.0 are read again even with "New images only".',
         remove: 'Remove all recognized text from notes',
         removeConfirm: 'Click again to remove',
         removing: (done, total) => `Removing… ${fmt(done)} / ${fmt(total)}`,
@@ -158,7 +160,7 @@ async function startReading() {
     try {
         const state = await core.scanLibrary(eagle, {
             mode,
-            scriptPath: pluginPath + '/js/ocr.jxa.js',
+            pluginPath,
             shouldStop: () => stopRequested,
             onProgress: (s) => {
                 if (s.phase === 'preparing') {

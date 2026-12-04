@@ -98,19 +98,54 @@ async function fileStamp(filePath) {
     return st.size + '-' + Math.round(st.mtimeMs);
 }
 
-function runOcr(scriptPath, langs, paths) {
+function exec(command, args) {
     return new Promise((resolve, reject) => {
-        execFile('/usr/bin/osascript', ['-l', 'JavaScript', scriptPath, langs.join(','), ...paths],
-            { maxBuffer: 64 * 1024 * 1024, timeout: BATCH_TIMEOUT },
-            (err, stdout) => {
-                if (err) return reject(err);
-                try {
-                    resolve(JSON.parse(stdout));
-                } catch (e) {
-                    reject(new Error('OCR output could not be parsed'));
-                }
-            });
+        execFile(command, args, { maxBuffer: 64 * 1024 * 1024, timeout: BATCH_TIMEOUT }, (err, stdout) => {
+            if (err) return reject(err);
+            resolve(stdout);
+        });
     });
+}
+
+/*
+ * 読み取りの仕組みを選ぶ
+ * v4: bin/ocr（RecognizeTextRequest、macOS 15 以降）。縦組みも読み取れる
+ * v3: js/ocr.jxa.js（VNRecognizeTextRequest）。縦組みは読み取れない
+ */
+async function pickEngine(pluginPath) {
+    const bin = path.join(pluginPath, 'bin', 'ocr');
+    const darwinMajor = parseInt(os.release(), 10);
+    if (darwinMajor >= 24 && fs.existsSync(bin)) {
+        try {
+            /* 配布ファイルから展開したときに、実行の権限や隔離の印が付いていることがある */
+            await fsp.chmod(bin, 0o755).catch(() => {});
+            await exec('/usr/bin/xattr', ['-d', 'com.apple.quarantine', bin]).catch(() => {});
+            JSON.parse(await exec(bin, ['en-US']));
+            return { id: 'v4', command: bin, args: [] };
+        } catch (e) {
+            console.warn('bin/ocr is not available; falling back to JXA', e);
+        }
+    }
+    return {
+        id: 'v3',
+        command: '/usr/bin/osascript',
+        args: ['-l', 'JavaScript', path.join(pluginPath, 'js', 'ocr.jxa.js')],
+    };
+}
+
+async function runOcr(engine, langs, paths) {
+    const stdout = await exec(engine.command, [...engine.args, langs.join(','), ...paths]);
+    try {
+        return JSON.parse(stdout);
+    } catch (e) {
+        throw new Error('OCR output could not be parsed');
+    }
+}
+
+/* 1.0.0 の記録には仕組みの印がない。1.0.0 は v3 だけだった */
+function normalizeStamp(cached) {
+    if (cached === undefined || cached.includes('|')) return cached;
+    return cached + '|v3';
 }
 
 function isTarget(item) {
@@ -119,7 +154,8 @@ function isTarget(item) {
 
 /*
  * ライブラリー全体を読み取る
- * options.mode: 'new'（まだ読んでいない画像・差し替えた画像だけ）または 'all'（すべて読み直す）
+ * options.mode: 'new'（まだ読んでいない画像・差し替えた画像・古い仕組みで読んだ画像）または 'all'（すべて読み直す）
+ * options.pluginPath: プラグインのフォルダー（読み取りの仕組みを選ぶのに使う）
  * options.onProgress(state), options.shouldStop()
  */
 async function scanLibrary(eagle, options) {
@@ -127,12 +163,13 @@ async function scanLibrary(eagle, options) {
     const onProgress = options.onProgress || (() => {});
     const shouldStop = options.shouldStop || (() => false);
     const langs = options.langs || languagesFor(eagle.app && eagle.app.locale);
-    const scriptPath = options.scriptPath;
+    const engine = options.engine || await pickEngine(options.pluginPath);
 
     const state = {
         phase: 'preparing', total: 0, done: 0, withText: 0, errors: 0,
         skipped: 0, current: '', stopped: false, errorList: [],
     };
+    state.engine = engine.id;
     onProgress(state);
 
     const cache = await new Cache(eagle.library.path).load();
@@ -145,14 +182,14 @@ async function scanLibrary(eagle, options) {
         if (shouldStop()) { state.stopped = true; break; }
         let stamp;
         try {
-            stamp = await fileStamp(item.filePath);
+            stamp = (await fileStamp(item.filePath)) + '|' + engine.id;
         } catch (e) {
             state.errors++;
             state.errorList.push(item.name + '.' + item.ext);
             continue;
         }
         if (mode === 'new') {
-            const cached = cache.get(item.id);
+            const cached = normalizeStamp(cache.get(item.id));
             if (cached === stamp) { state.skipped++; continue; }
             if (cached === undefined && hasOcr(item.annotation)) {
                 cache.set(item.id, stamp);
@@ -181,7 +218,7 @@ async function scanLibrary(eagle, options) {
             onProgress(state);
             let results;
             try {
-                results = await runOcr(scriptPath, langs, batch.map((t) => t.path));
+                results = await runOcr(engine, langs, batch.map((t) => t.path));
             } catch (e) {
                 results = batch.map((t) => ({ path: t.path, error: String(e.message || e) }));
             }
@@ -270,5 +307,5 @@ async function countTargets(eagle) {
 
 module.exports = {
     MARKER, IMAGE_EXTS, languagesFor, splitAnnotation, joinAnnotation, hasOcr,
-    scanLibrary, removeAll, countTargets, runOcr,
+    scanLibrary, removeAll, countTargets, runOcr, pickEngine,
 };
