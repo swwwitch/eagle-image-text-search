@@ -72,7 +72,7 @@ JPEG・PNG・GIF・HEIC・WebP・AVIF・TIFF・BMP・PSD を読み取ります�
 
 ### 手元で試す
 
-Eagle の［プラグイン］→［開発者オプション］から `plugin/` フォルダーを読み込みます。画面を調べるときは、`manifest.json` の `devTools` を `true` にして、プラグインのウインドウで F12 を押します（配布するときは `false` に戻す）。
+Eagle のメニュー［プラグイン］→［開発者オプション…］→［ローカルプロジェクトをインポート］で `plugin/` フォルダーを選びます。画面を調べるときは、`manifest.json` の `devTools` を `true` にして、プラグインのウインドウで F12 を押します（配布するときは `false` に戻す）。
 
 ### 配布ファイルを作る
 
