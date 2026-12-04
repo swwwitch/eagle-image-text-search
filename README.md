@@ -19,9 +19,10 @@ Windows では動きません。
 
 入手した形に合わせて、どちらかの方法でインストールします。
 
-### `.eagleplugin` ファイルを受け取った場合
+### Releases からインストールする（おすすめ）
 
-`.eagleplugin` ファイルをダブルクリックするか、Eagle のウインドウにドラッグ＆ドロップします。
+1. [Releases](https://github.com/swwwitch/eagle-image-text-search/releases/latest) の Assets から、`.eagleplugin` ファイルをダウンロードします
+2. ダウンロードしたファイルをダブルクリックするか、Eagle のウインドウにドラッグ＆ドロップします
 
 ### GitHub から入手する場合
 
@@ -104,7 +105,11 @@ Eagle のメニュー［プラグイン］→［開発者オプション…］�
 
 ### 配布ファイルを作る
 
-プラグインの一覧でプラグインを右クリックし、［プラグインをパッケージ化］（Pack Plugin）を選ぶと `.eagleplugin` ファイルができます。版を上げるときは、`manifest.json` の `version` を上げてから作ります。
+Eagle のメインウインドウで P キーを押してプラグインの一覧を出し、プラグインを右クリックしてパッケージ化（Pack Plugin）を選ぶと `.eagleplugin` ファイルができます。
+
+- 版を上げるときは、`manifest.json` の `version` を上げてから作ります
+- `plugin/` フォルダーの中に保存しないでください。次にパッケージ化するとき、前の `.eagleplugin` が中に入ってしまいます。`dist/` に置きます（git には入りません）
+- できたファイルは、GitHub の Releases に置きます
 
 ---
 
